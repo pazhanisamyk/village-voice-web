@@ -3,17 +3,21 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Box, PlusCircle, Calendar, Settings } from 'lucide-react';
+import { LayoutDashboard, Box, PlusCircle, Calendar, Settings, Bell, Landmark, Vote } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useAppSelector } from '@/hooks/useRedux';
 import { useRouter } from 'next/navigation';
+import { getUnreadCount } from '@/lib/api';
 
 const adminNavigationItems = [
     { name: 'Dashboard', icon: LayoutDashboard, href: '/admin/dashboard' },
     { name: 'Categories', icon: Box, href: '/admin/categories' },
     { name: 'Create', icon: PlusCircle, href: '/admin/create' },
     { name: 'Events', icon: Calendar, href: '/admin/events' },
+    { name: 'Schemes', icon: Landmark, href: '/admin/schemes' },
+    { name: 'Polls', icon: Vote, href: '/admin/polls' },
+    { name: 'Notifications', icon: Bell, href: '/admin/notifications', isNotification: true },
     { name: 'Settings', icon: Settings, href: '/admin/settings' },
 ];
 
@@ -21,11 +25,30 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const pathname = usePathname();
     const router = useRouter();
     const userData = useAppSelector(state => state.auth.userData);
+    const [unreadCount, setUnreadCount] = React.useState(0);
 
     React.useEffect(() => {
-        if (!userData) {
+        const fetchUnread = async () => {
+            try {
+                const res = await getUnreadCount();
+                setUnreadCount(res.count);
+            } catch (err) {
+                console.error("Failed to load unread count", err);
+            }
+        };
+
+        if (userData && userData.role === 'admin') {
+            fetchUnread();
+            const interval = setInterval(fetchUnread, 10000);
+            return () => clearInterval(interval);
+        }
+    }, [userData, pathname]);
+
+    React.useEffect(() => {
+        const localData = typeof window !== 'undefined' ? localStorage.getItem('userData') : null;
+        if (!userData && !localData) {
             router.replace('/login');
-        } else if (userData.role !== 'admin') {
+        } else if (userData && userData.role !== 'admin') {
             router.replace('/user/dashboard');
         }
     }, [userData, router]);
@@ -59,7 +82,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                     isActive ? "bg-red-500 text-white shadow-lg" : "text-gray-500 hover:bg-red-50 hover:text-red-500"
                                 )}
                             >
-                                <item.icon size={22} />
+                                <div className="relative">
+                                    <item.icon size={22} />
+                                    {item.isNotification && unreadCount > 0 && (
+                                        <span className="absolute -top-1.5 -right-1.5 size-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[9px] font-black border-2 border-white animate-pulse">
+                                            {unreadCount}
+                                        </span>
+                                    )}
+                                </div>
                                 <span>{item.name}</span>
                             </Link>
                         );
@@ -82,8 +112,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                     scale: isActive ? 1.2 : 1,
                                     color: isActive ? "#FF4C4C" : "#666680"
                                 }}
+                                className="relative flex flex-col items-center"
                             >
-                                <item.icon size={isActive ? 24 : 22} />
+                                <div className="relative">
+                                    <item.icon size={isActive ? 24 : 22} />
+                                    {item.isNotification && unreadCount > 0 && (
+                                        <span className="absolute -top-1.5 -right-1.5 size-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[9px] font-black border-2 border-white animate-pulse">
+                                            {unreadCount}
+                                        </span>
+                                    )}
+                                </div>
                                 {isActive && (
                                     <motion.div 
                                         layoutId="adminTabIndicator"

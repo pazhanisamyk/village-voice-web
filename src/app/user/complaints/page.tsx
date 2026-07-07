@@ -86,10 +86,12 @@ export default function UserComplaintsPage() {
                                 <h3 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Silence in the folder</h3>
                                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">You haven't voiced any complaints yet.</p>
                             </div>
-                            <Button onClick={() => window.location.href = '/user/dashboard'} size="lg" className="rounded-2xl px-10 uppercase tracking-widest font-black text-xs shadow-xl shadow-primary/20">
-                                Voice your opinion
-                                <Sparkles className="ml-2 size-4" />
-                            </Button>
+                            <Link href="/user/dashboard">
+                                <Button size="lg" className="rounded-2xl px-10 uppercase tracking-widest font-black text-xs shadow-xl shadow-primary/20">
+                                    Voice your opinion
+                                    <Sparkles className="ml-2 size-4" />
+                                </Button>
+                            </Link>
                         </motion.div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

@@ -129,3 +129,70 @@ export const deleteEvent = async (id: string) => {
     const res = await api.delete(`/event/delete-event/${id}`);
     return res.data;
 };
+
+// Notifications
+export const getNotifications = async () => {
+    const res = await api.get('/notifications');
+    return res.data;
+};
+
+export const getUnreadCount = async () => {
+    const res = await api.get('/notifications/unread-count');
+    return res.data;
+};
+
+export const markNotificationRead = async (id: string) => {
+    const res = await api.put(`/notifications/mark-read/${id}`);
+    return res.data;
+};
+
+export const markAllNotificationsRead = async () => {
+    const res = await api.put('/notifications/mark-all-read');
+    return res.data;
+};
+
+// Schemes
+export const createScheme = async (data: FormData) => {
+    const res = await api.post('/create/scheme', data, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return res.data;
+};
+
+export const updateScheme = async (data: FormData) => {
+    const res = await api.put('/update/scheme', data, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return res.data;
+};
+
+export const getAllSchemes = async () => {
+    const res = await api.get('/getAll/scheme');
+    return res.data;
+};
+
+export const deleteScheme = async (id: string) => {
+    const res = await api.delete(`/remove/scheme/${id}`);
+    return res.data;
+};
+
+// Polls
+export const createPoll = async (data: any) => {
+    const res = await api.post('/create/poll', data);
+    return res.data;
+};
+
+export const getAllPolls = async () => {
+    const res = await api.get('/getAll/poll');
+    return res.data;
+};
+
+export const voteInPoll = async (data: any) => {
+    const res = await api.post('/vote/poll', data);
+    return res.data;
+};
+
+export const deletePoll = async (id: string) => {
+    const res = await api.delete(`/remove/poll/${id}`);
+    return res.data;
+};

@@ -1,0 +1,11 @@
+copy the .env.example file to .env file
+Path ===> village-voice-web/.env
+
+replace the dummy values in the .env file with your own values
+Path ===> village-voice-web/.env
+
+
+refer the Runflow.txt file inside the village-voice-server folder for more details
+
+To switch between local IP (development) and onRender (production), you only need to update the IP_ADDRESS variable in src/Config/Urls.js.
+

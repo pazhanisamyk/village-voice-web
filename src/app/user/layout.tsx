@@ -3,18 +3,22 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, FileText, Calendar, Settings } from 'lucide-react';
+import { Home, Search, FileText, Calendar, Settings, Bell, Landmark, Vote } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAppSelector } from '@/hooks/useRedux';
 import { useRouter } from 'next/navigation';
+import { getUnreadCount } from '@/lib/api';
 
 const navigationItems = [
     { name: 'Home', icon: Home, href: '/user/dashboard' },
     { name: 'Complaints', icon: FileText, href: '/user/complaints' },
     { name: 'Search', icon: Search, href: '/user/search' },
     { name: 'Events', icon: Calendar, href: '/user/events' },
+    { name: 'Schemes', icon: Landmark, href: '/user/schemes', isScheme: true },
+    { name: 'Polls', icon: Vote, href: '/user/polls', isPoll: true },
+    { name: 'Notifications', icon: Bell, href: '/user/notifications', isNotification: true },
     { name: 'Settings', icon: Settings, href: '/user/settings' },
 ];
 
@@ -23,9 +27,28 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
     const router = useRouter();
     const strings = useTranslation();
     const userData = useAppSelector(state => state.auth.userData);
+    const [unreadCount, setUnreadCount] = React.useState(0);
 
     React.useEffect(() => {
-        if (!userData) {
+        const fetchUnread = async () => {
+            try {
+                const res = await getUnreadCount();
+                setUnreadCount(res.count);
+            } catch (err) {
+                console.error("Failed to load unread count", err);
+            }
+        };
+
+        if (userData) {
+            fetchUnread();
+            const interval = setInterval(fetchUnread, 10000);
+            return () => clearInterval(interval);
+        }
+    }, [userData, pathname]);
+
+    React.useEffect(() => {
+        const localData = typeof window !== 'undefined' ? localStorage.getItem('userData') : null;
+        if (!userData && !localData) {
             router.replace('/login');
         }
     }, [userData, router]);
@@ -55,8 +78,15 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
                                     isActive ? "bg-[#1E88E5] text-white shadow-lg" : "text-gray-500 hover:bg-gray-50 hover:text-[#1E88E5]"
                                 )}
                             >
-                                <item.icon size={22} />
-                                <span>{item.name}</span>
+                                <div className="relative">
+                                    <item.icon size={22} />
+                                    {item.isNotification && unreadCount > 0 && (
+                                        <span className="absolute -top-1.5 -right-1.5 size-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[9px] font-black border-2 border-white animate-pulse">
+                                            {unreadCount}
+                                        </span>
+                                    )}
+                                </div>
+                                <span>{item.isNotification ? strings.NOTIFICATIONS : item.isScheme ? strings.SCHEMES : item.isPoll ? strings.POLLS : item.name}</span>
                             </Link>
                         );
                     })}
@@ -78,9 +108,16 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
                                     scale: isActive ? 1.2 : 1,
                                     color: isActive ? "#FFFFFF" : "#A2A2B5"
                                 }}
-                                className="flex flex-col items-center"
+                                className="relative flex flex-col items-center"
                             >
-                                <item.icon size={isActive ? 24 : 22} />
+                                <div className="relative">
+                                    <item.icon size={isActive ? 24 : 22} />
+                                    {item.isNotification && unreadCount > 0 && (
+                                        <span className="absolute -top-1.5 -right-1.5 size-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[9px] font-black border-2 border-white animate-pulse">
+                                            {unreadCount}
+                                        </span>
+                                    )}
+                                </div>
                                 {isActive && (
                                     <motion.div 
                                         layoutId="activeTabIndicator"
